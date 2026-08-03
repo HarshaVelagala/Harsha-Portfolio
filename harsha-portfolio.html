@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harsha Velagala — Data Engineering for AI</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+  :root{
+    --bg:#0B1620;
+    --bg-alt:#0F1F2B;
+    --panel:#122430;
+    --panel-line:#1E3543;
+    --ink:#DCE8ED;
+    --ink-dim:#7C93A0;
+    --ink-faint:#4C6472;
+    --amber:#F5A623;
+    --amber-dim:#B87E1D;
+    --teal:#4FD1C5;
+    --violet:#8B8FF7;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-mono);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+
+  ::selection{background:var(--amber);color:#0B1620;}
+
+  a{color:inherit;text-decoration:none;}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:0 32px;}
+
+  /* subtle grid background */
+  .grid-bg{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      linear-gradient(var(--panel-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--panel-line) 1px, transparent 1px);
+    background-size:64px 64px;
+    opacity:0.18;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+  }
+
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(11,22,32,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--panel-line);
+  }
+  nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 32px;max-width:1080px;margin:0 auto;
+  }
+  .logo{
+    font-family:var(--font-mono);font-weight:700;font-size:14px;
+    color:var(--amber);letter-spacing:0.5px;
+  }
+  .logo span{color:var(--ink-dim);}
+  .navlinks{display:flex;gap:28px;font-size:13px;color:var(--ink-dim);}
+  .navlinks a{transition:color .2s;}
+  .navlinks a:hover{color:var(--teal);}
+  .status-dot{
+    display:inline-block;width:6px;height:6px;border-radius:50%;
+    background:var(--teal);margin-right:6px;
+    box-shadow:0 0 8px var(--teal);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+
+  /* HERO */
+  .hero{
+    position:relative;z-index:1;
+    padding:100px 0 80px;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;color:var(--teal);
+    border:1px solid var(--panel-line);
+    background:var(--panel);
+    padding:6px 12px;border-radius:4px;
+    margin-bottom:28px;
+  }
+  .prompt-line{
+    font-size:14px;color:var(--ink-faint);margin-bottom:8px;
+  }
+  .prompt-line::before{content:'$ ';color:var(--amber);}
+  h1.name{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(38px,6vw,68px);
+    line-height:1.05;
+    letter-spacing:-1px;
+    margin-bottom:18px;
+  }
+  h1.name .accent{color:var(--amber);}
+  .role-line{
+    font-family:var(--font-display);
+    font-size:clamp(16px,2.2vw,22px);
+    color:var(--ink-dim);
+    margin-bottom:28px;
+    font-weight:500;
+  }
+  .role-line .teal{color:var(--teal);}
+  .hero-desc{
+    max-width:620px;color:var(--ink-dim);font-size:14.5px;margin-bottom:36px;
+  }
+  .hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:56px;}
+  .btn{
+    font-family:var(--font-mono);font-size:13px;font-weight:600;
+    padding:12px 22px;border-radius:4px;
+    border:1px solid var(--panel-line);
+    transition:all .2s;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn-primary{background:var(--amber);color:#0B1620;border-color:var(--amber);}
+  .btn-primary:hover{background:#ffbb44;}
+  .btn-ghost{color:var(--ink);}
+  .btn-ghost:hover{border-color:var(--teal);color:var(--teal);}
+
+  .stat-row{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+    background:var(--panel-line);
+    border:1px solid var(--panel-line);
+    border-radius:6px;overflow:hidden;
+    max-width:720px;
+  }
+  .stat{background:var(--panel);padding:18px 16px;}
+  .stat .num{font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--amber);}
+  .stat .label{font-size:11px;color:var(--ink-faint);margin-top:4px;text-transform:uppercase;letter-spacing:0.5px;}
+
+  /* SECTION HEADERS */
+  section{position:relative;z-index:1;padding:70px 0;}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:40px;}
+  .sec-tag{
+    font-size:11px;color:var(--ink-faint);
+    border:1px solid var(--panel-line);padding:4px 8px;border-radius:3px;
+  }
+  .sec-title{
+    font-family:var(--font-display);font-size:28px;font-weight:700;
+  }
+  .sec-sub{color:var(--ink-dim);font-size:13.5px;margin-top:-28px;margin-bottom:36px;max-width:560px;}
+
+  /* PIPELINE — signature element */
+  .pipeline{
+    position:relative;
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    padding:36px 0 8px;
+    overflow-x:auto;
+  }
+  .pipeline::before{
+    content:'';
+    position:absolute;top:64px;left:24px;right:24px;height:2px;
+    background:linear-gradient(90deg, var(--amber-dim), var(--teal), var(--violet));
+    opacity:0.4;
+  }
+  .stage{
+    flex:1;min-width:150px;position:relative;padding:0 10px;
+  }
+  .stage-node{
+    width:14px;height:14px;border-radius:50%;
+    background:var(--bg);border:2px solid var(--teal);
+    margin:0 auto 18px;position:relative;z-index:2;
+    box-shadow:0 0 0 6px var(--bg);
+  }
+  .stage:nth-child(1) .stage-node{border-color:var(--amber);}
+  .stage:nth-child(4) .stage-node{border-color:var(--violet);}
+  .stage-label{
+    text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:1px;
+    color:var(--ink-faint);margin-bottom:10px;
+  }
+  .stage-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+  .tag{
+    font-size:11px;background:var(--panel);border:1px solid var(--panel-line);
+    padding:4px 9px;border-radius:12px;color:var(--ink-dim);
+    white-space:nowrap;
+  }
+
+  /* PROJECTS */
+  .proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:760px){.proj-grid{grid-template-columns:1fr;}}
+  .card{
+    background:var(--panel);
+    border:1px solid var(--panel-line);
+    border-radius:8px;
+    padding:26px;
+    transition:transform .25s, border-color .25s;
+  }
+  .card:hover{transform:translateY(-3px);border-color:var(--teal);}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:10px;}
+  .card-title{font-family:var(--font-display);font-weight:600;font-size:17px;}
+  .badge{
+    font-size:10px;padding:3px 8px;border-radius:3px;white-space:nowrap;
+    font-weight:600;letter-spacing:0.4px;
+  }
+  .badge-live{background:rgba(79,209,197,0.15);color:var(--teal);border:1px solid rgba(79,209,197,0.35);}
+  .badge-progress{background:rgba(245,166,35,0.15);color:var(--amber);border:1px solid rgba(245,166,35,0.35);}
+  .card-desc{font-size:13px;color:var(--ink-dim);margin-bottom:16px;}
+  .card-metrics{
+    display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;
+  }
+  .metric{
+    font-size:11px;color:var(--ink);background:var(--bg-alt);
+    padding:5px 9px;border-radius:4px;border:1px solid var(--panel-line);
+  }
+  .metric b{color:var(--amber);}
+  .card-stack{display:flex;flex-wrap:wrap;gap:6px;}
+  .stack-item{font-size:10.5px;color:var(--ink-faint);}
+  .stack-item:not(:last-child)::after{content:'·';margin-left:6px;color:var(--panel-line);}
+
+  /* SKILLS */
+  .skills-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+  @media(max-width:760px){.skills-grid{grid-template-columns:1fr;}}
+  .skill-block{
+    background:var(--panel);border:1px solid var(--panel-line);
+    border-radius:8px;padding:22px;
+  }
+  .skill-block h3{
+    font-family:var(--font-display);font-size:14px;color:var(--teal);
+    margin-bottom:14px;text-transform:uppercase;letter-spacing:0.5px;
+  }
+  .skill-list{display:flex;flex-wrap:wrap;gap:8px;}
+  .skill-list span{
+    font-size:12px;padding:5px 10px;background:var(--bg-alt);
+    border:1px solid var(--panel-line);border-radius:4px;color:var(--ink);
+  }
+
+  /* EXPERIENCE / EDU */
+  .timeline{border-left:2px solid var(--panel-line);padding-left:28px;display:flex;flex-direction:column;gap:32px;}
+  .tl-item{position:relative;}
+  .tl-item::before{
+    content:'';position:absolute;left:-33.5px;top:4px;
+    width:9px;height:9px;border-radius:50%;background:var(--amber);
+    box-shadow:0 0 0 4px var(--bg);
+  }
+  .tl-role{font-family:var(--font-display);font-weight:600;font-size:16px;}
+  .tl-org{color:var(--teal);font-size:13px;margin:2px 0 8px;}
+  .tl-desc{color:var(--ink-dim);font-size:13px;}
+
+  /* FOOTER / CONTACT */
+  footer{
+    border-top:1px solid var(--panel-line);
+    padding:60px 0 40px;position:relative;z-index:1;
+  }
+  .contact-title{
+    font-family:var(--font-display);font-size:32px;font-weight:700;margin-bottom:16px;
+  }
+  .contact-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:24px;}
+  .clink{
+    display:flex;align-items:center;gap:10px;
+    padding:14px 20px;background:var(--panel);border:1px solid var(--panel-line);
+    border-radius:6px;font-size:13px;transition:border-color .2s, color .2s;
+  }
+  .clink:hover{border-color:var(--amber);color:var(--amber);}
+  .foot-note{margin-top:50px;font-size:11px;color:var(--ink-faint);}
+
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important;}
+    .reveal{opacity:1;transform:none;}
+  }
+
+  ::-webkit-scrollbar{height:8px;width:8px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--panel-line);border-radius:4px;}
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<header>
+  <nav>
+    <div class="logo">harsha<span>.dev</span></div>
+    <div class="navlinks">
+      <a href="#projects">projects</a>
+      <a href="#skills">skills</a>
+      <a href="#experience">experience</a>
+      <a href="#contact">contact</a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow"><span class="status-dot"></span>open to internships &amp; new-grad roles · 2027</div>
+    <div class="prompt-line">whoami</div>
+    <h1 class="name">Velagala Sai Sri<br>Harsha Vardhan <span class="accent">R.</span></h1>
+    <div class="role-line">B.Tech CSE — <span class="teal">Data Engineering for AI</span> · KL University</div>
+    <p class="hero-desc">I build the pipes and the models that sit on top of them — batch and streaming data systems, ML pipelines, and the full-stack apps that put them in front of people. Comfortable moving from a Spark job to a React screen in the same afternoon.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#projects">view projects →</a>
+      <a class="btn btn-ghost" href="https://github.com/HarshaVelagala" target="_blank">GitHub</a>
+      <a class="btn btn-ghost" href="https://linkedin.com/in/harshavelagala" target="_blank">LinkedIn</a>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="num">9.04</div><div class="label">CGPA</div></div>
+      <div class="stat"><div class="num">6</div><div class="label">Shipped Projects</div></div>
+      <div class="stat"><div class="num">92%</div><div class="label">Best Model Accuracy</div></div>
+      <div class="stat"><div class="num">2027</div><div class="label">Graduating</div></div>
+    </div>
+  </section>
+
+  <section id="pipeline-vis" class="reveal">
+    <div class="sec-head"><span class="sec-tag">./stack</span><span class="sec-title">How I move data</span></div>
+    <div class="pipeline">
+      <div class="stage">
+        <div class="stage-node"></div>
+        <div class="stage-label">Ingest</div>
+        <div class="stage-tags">
+          <span class="tag">Kafka</span>
+          <span class="tag">CSV/Sensor Feeds</span>
+          <span class="tag">REST APIs</span>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="stage-node"></div>
+        <div class="stage-label">Transform</div>
+        <div class="stage-tags">
+          <span class="tag">PySpark</span>
+          <span class="tag">Spark Streaming</span>
+          <span class="tag">Pandas</span>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="stage-node"></div>
+        <div class="stage-label">Model</div>
+        <div class="stage-tags">
+          <span class="tag">XGBoost</span>
+          <span class="tag">KMeans</span>
+          <span class="tag">TensorFlow</span>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="stage-node"></div>
+        <div class="stage-label">Serve</div>
+        <div class="stage-tags">
+          <span class="tag">FastAPI</span>
+          <span class="tag">React</span>
+          <span class="tag">Docker</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="sec-head"><span class="sec-tag">./projects</span><span class="sec-title">Selected work</span></div>
+    <p class="sec-sub">Six projects spanning ML pipelines, streaming systems, and full-stack apps — most built solo, end to end.</p>
+
+    <div class="proj-grid">
+
+      <div class="card reveal">
+        <div class="card-top">
+          <div class="card-title">Customer Churn Prediction</div>
+          <span class="badge badge-live">DEPLOYED</span>
+        </div>
+        <p class="card-desc">A churn pipeline over 500K+ customer records with an added GenAI layer that drafts retention offers for at-risk customers.</p>
+        <div class="card-metrics">
+          <div class="metric"><b>92%</b> accuracy</div>
+          <div class="metric"><b>0.89</b> ROC-AUC</div>
+          <div class="metric"><b>500K+</b> records</div>
+        </div>
+        <div class="card-stack">
+          <span class="stack-item">PySpark</span><span class="stack-item">XGBoost</span>
+          <span class="stack-item">Random Forest</span><span class="stack-item">KMeans</span>
+          <span class="stack-item">GenAI</span>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-top">
+          <div class="card-title">Streaming Data Processing Platform</div>
+          <span class="badge badge-progress">CAPSTONE · IN PROGRESS</span>
+        </div>
+        <p class="card-desc">B.Tech capstone (2026–27): a real-time streaming platform feeding AI applications, built with a 4-person team under faculty supervision.</p>
+        <div class="card-metrics">
+          <div class="metric">Team of <b>4</b></div>
+          <div class="metric">Faculty-supervised</div>
+        </div>
+        <div class="card-stack">
+          <span class="stack-item">Kafka</span><span class="stack-item">Spark/Flink</span>
+          <span class="stack-item">PyTorch</span><span class="stack-item">PostgreSQL/InfluxDB</span>
+          <span class="stack-item">Grafana</span><span class="stack-item">AWS/GCP</span>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-top">
+          <div class="card-title">Manifest — Task &amp; Inventory Manager</div>
+          <span class="badge badge-live">SHIPPED</span>
+        </div>
+        <p class="card-desc">A full-stack manager with JWT-based auth and role-based access control across three permission tiers, containerized for one-command deploy.</p>
+        <div class="card-metrics">
+          <div class="metric"><b>3</b> RBAC roles</div>
+          <div class="metric">Async Mongo</div>
+        </div>
+        <div class="card-stack">
+          <span class="stack-item">FastAPI</span><span class="stack-item">Motor/MongoDB</span>
+          <span class="stack-item">React + Vite</span><span class="stack-item">Docker Compose</span>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-top">
+          <div class="card-title">Smart Irrigation Decision System</div>
+          <span class="badge badge-live">SHIPPED</span>
+        </div>
+        <p class="card-desc">Joins soil-sensor and weather data by field zone and date, engineers five agronomic features, and rules its way to an irrigation recommendation per zone.</p>
+        <div class="card-metrics">
+          <div class="metric"><b>5</b> engineered features</div>
+          <div class="metric"><b>4</b> irrigation levels</div>
+        </div>
+        <div class="card-stack">
+          <span class="stack-item">Streamlit</span><span class="stack-item">Pandas</span>
+          <span class="stack-item">Rule Engine</span><span class="stack-item">CSV Export</span>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-top">
+          <div class="card-title">AI Text Summarizer</div>
+          <span class="badge badge-live">DEPLOYED</span>
+        </div>
+        <p class="card-desc">A Streamlit app integrating the Anthropic API directly over urllib, with plagiarism checking, text humanization, and dark mode.</p>
+        <div class="card-metrics">
+          <div class="metric">Anthropic API</div>
+          <div class="metric">Standalone rebuild</div>
+        </div>
+        <div class="card-stack">
+          <span class="stack-item">Streamlit</span><span class="stack-item">Python</span>
+          <span class="stack-item">Anthropic API</span>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-top">
+          <div class="card-title">Product Inventory App</div>
+          <span class="badge badge-live">SHIPPED</span>
+        </div>
+        <p class="card-desc">Cross-platform inventory app built for interview demonstrations — rebuilt from Flutter into React Native for a wider deployment target.</p>
+        <div class="card-metrics">
+          <div class="metric">2 mobile stacks</div>
+        </div>
+        <div class="card-stack">
+          <span class="stack-item">React Native</span><span class="stack-item">Expo</span>
+          <span class="stack-item">FastAPI</span><span class="stack-item">Flutter (v1)</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="sec-head"><span class="sec-tag">./skills</span><span class="sec-title">Toolbox</span></div>
+    <div class="skills-grid">
+      <div class="skill-block reveal">
+        <h3>Data &amp; ML</h3>
+        <div class="skill-list">
+          <span>PySpark</span><span>XGBoost</span><span>Random Forest</span><span>KMeans</span>
+          <span>TensorFlow</span><span>PyTorch</span><span>Scikit-learn</span><span>Kafka</span>
+          <span>Spark Streaming / Flink</span>
+        </div>
+      </div>
+      <div class="skill-block reveal">
+        <h3>Full-Stack</h3>
+        <div class="skill-list">
+          <span>FastAPI</span><span>MERN Stack</span><span>React</span><span>MongoDB</span>
+          <span>PostgreSQL</span><span>REST APIs</span>
+        </div>
+      </div>
+      <div class="skill-block reveal">
+        <h3>Mobile</h3>
+        <div class="skill-list">
+          <span>React Native</span><span>Expo</span><span>Flutter</span><span>Dart</span>
+        </div>
+      </div>
+      <div class="skill-block reveal">
+        <h3>Cloud &amp; DevOps</h3>
+        <div class="skill-list">
+          <span>Google Cloud Platform</span><span>Docker</span><span>CI/CD</span><span>Git</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="sec-head"><span class="sec-tag">./experience</span><span class="sec-title">Experience &amp; education</span></div>
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <div class="tl-role">B.Tech, Computer Science — Data Engineering for AI</div>
+        <div class="tl-org">KL University · CGPA 9.04 · Graduating 2027</div>
+        <div class="tl-desc">Coursework and independent projects centered on data pipelines, ML systems, and applied full-stack engineering.</div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-role">Backend Development Intern</div>
+        <div class="tl-org">Wipro</div>
+        <div class="tl-desc">Built and maintained REST APIs on the backend.</div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-role">Cloud Program — AICTE / Google Cloud Platform</div>
+        <div class="tl-org">AICTE × GCP</div>
+        <div class="tl-desc">Structured program covering GCP fundamentals and applied cloud practice.</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="contact-title">Let's build something.</div>
+    <p style="color:var(--ink-dim);font-size:13.5px;max-width:480px;">Open to internship and new-grad roles in data engineering, ML, or full-stack. Reach out — I reply fast.</p>
+    <div class="contact-links">
+      <a class="clink" href="https://github.com/HarshaVelagala" target="_blank">↗ github.com/HarshaVelagala</a>
+      <a class="clink" href="https://linkedin.com/in/harshavelagala" target="_blank">↗ linkedin.com/in/harshavelagala</a>
+    </div>
+    <div class="foot-note">Built by Harsha · updated 2026</div>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>
